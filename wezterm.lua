@@ -184,7 +184,6 @@ config.keys = {
   { key = "s", mods = "LEADER", action = action.SplitVertical { domain = "CurrentPaneDomain" } },
   { key = "p", mods = "LEADER", action = action.ActivateTabRelative(-1) },
   { key = "n", mods = "LEADER", action = action.ActivateTabRelative(1) },
-  { key = "n", mods = "LEADER", action = action.ActivateTabRelative(1) },
   { key = "r", mods = "LEADER", action = action.RotatePanes("Clockwise") },
   { key="Enter", mods="SHIFT", action=wezterm.action.SendString("\n") },
   { key = 'x', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
