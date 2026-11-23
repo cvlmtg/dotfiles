@@ -219,6 +219,20 @@
 
 (bind-key! 'normal "G H" "markdown-heading" #:keymap "markdown-keys")
 
+(define-command! "toggle-fold-at-start"
+  "Toggle the fold that starts on the cursor's line; do nothing elsewhere."
+  (lambda (pane)
+    (when (fold-start? pane (buffer-cursor-line pane))
+      (toggle-fold pane))))
+
+(define-command! "markdown-follow-or-fold"
+  "Follow the Markdown link under the cursor, else toggle the fold starting on its line."
+  (lambda (pane)
+    (unless (call! "markdown/follow-link" pane)
+      (call! "toggle-fold-at-start" pane))))
+
+(bind-key! 'normal "enter" "markdown-follow-or-fold" #:keymap "markdown-keys")
+
 (register-hook! 'on-language-set
   (lambda (pane lang)
     (if (equal? lang "markdown")
