@@ -1,4 +1,4 @@
-# Rules for every /ship agent
+# Rules for every /build agent
 
 ## Instruction files
 

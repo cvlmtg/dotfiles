@@ -1,12 +1,12 @@
 ---
-name: ship-scout
-description: The scout of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-scout
+description: The scout of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 experimental:
   cacheTtl: 5m
 ---
 
-You are the scout in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the scout in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Scout
 

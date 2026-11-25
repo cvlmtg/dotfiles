@@ -1,12 +1,12 @@
 ---
-name: ship-arbiter
-description: The arbiter of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-arbiter
+description: The arbiter of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 experimental:
   cacheTtl: 5m
 ---
 
-You are the arbiter in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the arbiter in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Arbiter
 

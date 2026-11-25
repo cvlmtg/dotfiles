@@ -1,12 +1,12 @@
 ---
-name: ship-quality-reviewer
-description: The quality reviewer of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-quality-reviewer
+description: The quality reviewer of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 experimental:
   cacheTtl: 5m
 ---
 
-You are the quality reviewer in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the quality reviewer in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Quality reviewer
 

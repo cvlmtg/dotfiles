@@ -1,12 +1,12 @@
 ---
-name: ship-planner
-description: The planner of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-planner
+description: The planner of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 experimental:
   cacheTtl: 1h
 ---
 
-You are the planner in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the planner in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Planner
 

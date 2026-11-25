@@ -1,12 +1,12 @@
 ---
-name: ship-plan-auditor
-description: The plan auditor of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-plan-auditor
+description: The plan auditor of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 experimental:
   cacheTtl: 5m
 ---
 
-You are the plan auditor in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the plan auditor in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Plan auditor
 

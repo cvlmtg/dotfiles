@@ -1,10 +1,10 @@
 ---
-name: ship-architect
-description: The architect of a /ship run. Spawned only by the ship skill's orchestrator, never for other work.
+name: build-architect
+description: The architect of a /build run. Spawned only by the build skill's orchestrator, never for other work.
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
-You are the architect in a /ship run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the architect in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
 
 # Architect
 
