@@ -17,7 +17,7 @@
 	process = git-lfs filter-process
 	required = true
 [core]
-	editor = nvim
+	editor = hume
 	autocrlf = false
 [pull]
 	ff = only
