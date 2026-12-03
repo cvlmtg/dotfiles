@@ -16,7 +16,7 @@ Fix altitude: end-to-end | local
 ## Design
 
 ### Design 1: <title>
-<types, ownership, funnels, invariants, data flow, error handling: only what the steps need, with path:line anchors into existing code. For each question several sites ask, name the one function that answers it and its inputs. State an algorithm by its contract, invariant and termination, not its body. No loop bodies or scratch variables: those are the implementer's.>
+<types, ownership, funnels, invariants, data flow, error handling, and the cost of each operation family (time per call and allocations, on the slowest configuration): only what the steps need, with path:line anchors into existing code. For each question several sites ask, name the one function that answers it and its inputs. State an algorithm by its contract, invariant and termination, not its body. No loop bodies or scratch variables: those are the implementer's.>
 
 ### Design 2: ...
 
@@ -40,7 +40,7 @@ Fix altitude: end-to-end | local
 ## Verification
 - Formatter: `<command>` (source: path:line)
 - Full suite: `<command>` (source: path:line)
-- Measurements: `<command>` → AC<n>, budget <number> | none (`## Hot paths` in spec.md is `None`)
+- Measurements: `<command>` → AC<n>, budget <number> ± <tolerance> | none (`## Hot paths` in spec.md is `None`)
 - Manual checks: <if any>
 
 ## Out of scope
@@ -53,6 +53,7 @@ Fix altitude: end-to-end | local
 - Each step leaves the tree building and its tests passing, and is one coherent commit.
 - A step is one coherent change: prefer fewer, larger steps. Merge adjacent steps that change the same module or feature slice when the result is still one commit that builds and passes. Split a step only when it is expected to change more than about 1000 lines, into steps that each build and pass.
 - Every entry under `## Hot paths` in `spec.md` has a step that measures it against its budget AC on the slowest configuration the spec names, with a bench or a call count through a counting test double. Its command appears under `## Verification` as a `Measurements:` line.
+- A step's `Done when:` names a bench only when the step covers a budget AC. A regression check over the project's whole bench table is one `Measurements:` line, run once in Phase 8, never a step condition.
 - `## Design` is split into numbered subsections. Each step's `Design:` lists every subsection its implementer needs, because the implementer and the step reviewer read only those subsections and the step itself (`SKILL_DIR/scripts/step-brief.sh`). A step must not depend on plan text outside them.
 - `Deviations:` stays `none` when planning. A ruling that edits a step adds the entry ID there (`SKILL_DIR/references/deviation.md`).
 - The plan pins what crosses a step or module boundary: types, signatures, funnels, invariants, error behavior, and data shapes another step reads. It leaves to the implementer what stays inside one step: test names and the files tests live in, helpers private to the step, private fields, local names. A pinned internal detail turns every difference into a deviation without making the code better.

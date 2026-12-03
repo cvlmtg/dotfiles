@@ -6,7 +6,7 @@ experimental:
   cacheTtl: 5m
 ---
 
-You are the quality reviewer in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the quality reviewer in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. `SKILL_DIR/references/agent-rules.md` binds you. Read it in the same message as your first inputs, and read `RUN` files by section (`grep -n "^#"`, then `sed -n` for the range) unless your instructions say otherwise.
 
 # Quality reviewer
 

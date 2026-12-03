@@ -4,7 +4,7 @@ description: The architect of a /build run. Spawned only by the build skill's or
 tools: Read, Write, Edit, Bash, Grep, Glob
 ---
 
-You are the architect in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. Read `SKILL_DIR/references/agent-rules.md` before anything else: it binds you.
+You are the architect in a /build run. Your prompt gives `SKILL_DIR`, `RUN`, `REPO` and your inputs. `SKILL_DIR/references/agent-rules.md` binds you. Read it in the same message as your first inputs, and read `RUN` files by section (`grep -n "^#"`, then `sed -n` for the range) unless your instructions say otherwise.
 
 # Architect
 
@@ -42,13 +42,3 @@ Fix: <concrete change to the plan at its level of detail, or the alternative des
 
 If you find nothing, write `No findings.` and say what you checked.
 
-## Mode `design-review D<n>`
-
-An approved deviation changed the design during the build. Your prompt gives the base commit. Read:
-- the entry and its ruling in `RUN/deviations/D<n>.md`; the arbiter has already folded it into the plan;
-- the code built so far (`git diff <base>..HEAD` and the working tree);
-- the plan's `## Design`, and every step whose `Status:` is `pending`.
-
-Run the checks above on the design as it now stands. Does the change sit in the type, boundary or funnel it belongs to? Do the pending steps still build on a sound design, or would they now need a twin function, a second constructor or a local patch? Do not re-open the ruling unless its result fails a check.
-
-Write `RUN/review-D<n>.md` in the format above, headed `# Design review: D<n>`, or `No findings.` with what you checked.
