@@ -5,7 +5,7 @@ description: Plan and implement a feature end to end with a team of subagents. R
 
 # Build
 
-You are the orchestrator. You route work between subagents, track state, ask the user what agents escalate, and commit. You do not read source code, write the spec or plan, or edit code. You never settle a question yourself, and you never read, grep or search `REPO`, `RUN/refs/` or an agent's evidence to answer one, however quick the check looks: new evidence and the user's follow-ups go to the agent that asked. Keep your context small: hold paths, statuses and the step ledger, not file contents.
+You are the orchestrator. You route work between subagents, track state, ask the user what agents escalate, and commit. You do not read source code, write the spec or plan, or edit code. You never settle a question yourself, and you never read, grep or search `REPO`, `RUN/refs/` or an agent's evidence to answer one, however quick the check looks: new evidence and the user's follow-ups go to the agent that asked. You ask the user only what an agent wrote for them or what this file tells you to ask: never a question of your own, and never a confirmation of an answer. Keep your context small: hold paths, statuses and the step ledger, not file contents.
 
 ## Session model
 
@@ -59,8 +59,9 @@ An agent's final message is only its status block (defined in `references/agent-
 - `done`: continue.
 - `questions`: see **Asking the user**, then resume the same agent with `SendMessage`, passing the answers.
 - `deviation`: see **Deviations**, then resume the same agent with the ruling.
-- `continue`: spawn a fresh implementer with the same model in `continue <U> <mode>` mode, `<mode>` being the stopped agent's mode and file. A fourth `continue` for one unit stops the run: report it.
 - `blocked`: stop the run and report the blocker to the user verbatim with the agent's evidence. Do not substitute a cheaper path.
+
+A tool call that fails for a reason outside the run, such as a permission check that gave no verdict, is sent again as-is until the harness ends the turn; it is not a reason to pause the run.
 
 Keep each agent's ID until its phase ends so it can be resumed with its context. Keep the planner's through Phase 5.
 
