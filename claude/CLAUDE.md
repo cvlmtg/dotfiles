@@ -70,31 +70,6 @@ A hypothetical bug that needs a rare combination of events (the clock moved back
 This rule weighs how likely a bug is to be reached. It narrows "Cost is not a verdict on correctness" for unlikely bugs only: a design that is wrong on paths people actually take stays wrong whatever the fix costs.
 When it is unclear whether a scenario is rare, give the reason it looks rare in one line and let the user decide.
 
-## ⛔ Comments
-These rules are absolute. No length, topic, or "this one is important" exemption.
-
-**What a comment is for.** State what the code cannot: the contract, an invariant, or the one non-obvious reason a reader would otherwise get wrong. Most comments are 1 to 5 lines. A paragraph is only for a genuine algorithm.
-
-**Never write in a comment, doc comment, test name, or assert message:**
-- History: "no longer", "used to", "the old X", "now that", "this replaces", "before/after the fix", "originally". Describe the code as it is now.
-- How something was verified: sabotage recipes, "fail oracle", "flip", "red run", "zero-effect", "verified by reverting".
-- Names of rules, lessons, plans, reviews or memories: CLAUDE.md rule names, LESSONS.md IDs, plan steps, task IDs, review-finding numbers, memory file names. A stable section of a repo's own invariants doc may be cited as a definition.
-- Arguments against alternatives nobody proposed ("X, not Y, because Y would..."). Keep at most one, as one sentence, when a reader would really reach for Y.
-- What the code or the assert already says.
-- "See X's own doc" in place of the reason.
-- Banners that repeat the next item's name, and numbered step narration.
-- Language tutorials. Explain concepts in chat, or in the repo's learning docs.
-
-**Where that material goes.** History, validation, and rejected alternatives go in the commit message. Rules go in CLAUDE.md or LESSONS.md.
-
-**Style.** Plain declarative sentences. At most one em-dash per comment block. No emphasis words: load-bearing, deliberately, by construction, exactly, genuinely, silently.
-
-**Keep comments true.** When code changes, fix every comment that describes it in the same diff. Never write a claim about behaviour without reading the code that implements it. A wrong comment is worse than none.
-
-**Same rules for prose** in READMEs, docs, and user-facing messages.
-
-**Check before done.** Run `rg` over the diff for the banned phrases above. If the repo has a lint mechanism, back the vocabulary ban with a lint.
-
 ## Fix Altitude
 Governs **design time**: what to propose. Once a plan is agreed, **Surgical Changes** governs execution; this rule never licenses widening scope mid-plan (see **Plan Deviation Rule**).
 
@@ -139,6 +114,31 @@ Every piece of writing targets one of three audiences. Know which one before you
 2. **Learners**: people who want the concepts, not the code yet. High-level explanations of ideas. No source paths or function names; code snippets only to illustrate an idea.
 3. **Source readers**: people with the file open. Their surface is source comments (see ⛔ Comments) and per-directory READMEs for prose a comment can't carry. Never aimed at end users or learners.
 
+## ⛔ Comments
+These rules are absolute. No length, topic, or "this one is important" exemption.
+
+**What a comment is for.** State what the code cannot: the contract, an invariant, or the one non-obvious reason a reader would otherwise get wrong. Most comments are 1 to 5 lines. A paragraph is only for a genuine algorithm.
+
+**Never write in a comment, doc comment, test name, or assert message:**
+- History: "no longer", "used to", "the old X", "now that", "this replaces", "before/after the fix", "originally". Describe the code as it is now.
+- How something was verified: sabotage recipes, "fail oracle", "flip", "red run", "zero-effect", "verified by reverting".
+- Names of rules, lessons, plans, reviews or memories: CLAUDE.md rule names, LESSONS.md IDs, plan steps, task IDs, review-finding numbers, memory file names. A stable section of a repo's own invariants doc may be cited as a definition.
+- Arguments against alternatives nobody proposed ("X, not Y, because Y would..."). Keep at most one, as one sentence, when a reader would really reach for Y.
+- What the code or the assert already says.
+- "See X's own doc" in place of the reason.
+- Banners that repeat the next item's name, and numbered step narration.
+- Language tutorials. Explain concepts in chat, or in the repo's learning docs.
+
+**Where that material goes.** History, validation, and rejected alternatives go in the commit message. Rules go in CLAUDE.md or LESSONS.md.
+
+**Style.** Plain declarative sentences. At most one em-dash per comment block. No emphasis words: load-bearing, deliberately, by construction, exactly, genuinely, silently.
+
+**Keep comments true.** When code changes, fix every comment that describes it in the same diff. Never write a claim about behaviour without reading the code that implements it. A wrong comment is worse than none.
+
+**Same rules for prose** in READMEs, docs, and user-facing messages.
+
+**Check before done.** Run `rg` over the diff for the banned phrases above. If the repo has a lint mechanism, back the vocabulary ban with a lint.
+
 ## Behavioral Constraints
 - **Read Before Write**: Explore relevant type definitions, dependencies, and file structures before generating code.
 - **No Blind Trust**: Every deviation from the agreed plan goes through the **Plan Deviation Rule** triage before any code is written for it.
@@ -167,7 +167,6 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 - **Subagent Strategy**: Use subagents liberally for research, parallel analysis, or focused tasks.
 - **Subagent Context**: Pass clear technical debriefing to subagents. **Include the ⛔ Plan Deviation Rule and the ⛔ Comments rules explicitly**, plus the **Fix Altitude** default (and any task-specific override the user has given).
 - **Halt & Re-plan**: Do not push through a failing approach. Find the root cause and triage it under the **Plan Deviation Rule**; stop and wait only when it escalates.
-- You have MemPalace agents. Run `mempalace_list_agents` to see them.
 
 ### 2. Self-Improvement Loop
 - **Pattern Learning**: After ANY correction from user, update project `LESSONS.md` (root or `docs/`) with corrective pattern.
@@ -180,6 +179,7 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 - **Proactive Resolution**: Identify errors in logs/tests and resolve without hand-holding within plan bounds.
 - **CI Ownership**: Fix failing CI tests autonomously when cause is visible.
 - **Scope Boundary**: Apply autonomous execution ONLY within bounds of current plan step. A fix requiring an approach change is a deviation; triage it under the **Plan Deviation Rule**.
+- **Branch management:** Always commit on the current branch, even if it's `main`. Never create a branch on your own. The user decides the branch, not you.
 
 ## Task Management Protocol
 1. **Session Start**: Read `LESSONS.md` before work begins. Apply listed patterns proactively.
