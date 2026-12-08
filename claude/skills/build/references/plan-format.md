@@ -51,8 +51,9 @@ Fix altitude: end-to-end | local
 
 - Every requirement `R<n>` and acceptance criterion `AC<n>` in `spec.md` appears in at least one step's `Covers:`.
 - Each step leaves the tree building and its tests passing, and is one coherent commit.
+- A step's `Done when:` is a condition the step's own change makes true. A check of what other steps wrote, such as a measuring step or a final test step, is not a step: each step checks its own work, and Phase 8 checks the whole run.
 - A step is one coherent change: prefer fewer, larger steps. Merge adjacent steps that change the same module or feature slice when the result is still one commit that builds and passes. Split a step only when it is expected to change more than about 1000 lines, into steps that each build and pass.
-- Every entry under `## Hot paths` in `spec.md` has a step that measures it against its budget AC on the slowest configuration the spec names, with a bench or a call count through a counting test double. Its command appears under `## Verification` as a `Measurements:` line.
+- Every entry under `## Hot paths` in `spec.md` is measured by the step that writes the code on that path, against its budget AC on the slowest configuration the spec names, with a bench or a call count through a counting test double. Its command appears under `## Verification` as a `Measurements:` line.
 - A step's `Done when:` names a bench only when the step covers a budget AC. A regression check over the project's whole bench table is one `Measurements:` line, run once in Phase 8, never a step condition.
 - `## Design` is split into numbered subsections. Each step's `Design:` lists every subsection its implementer needs, because the implementer and the step reviewer read only those subsections and the step itself (`SKILL_DIR/scripts/step-brief.sh`). A step must not depend on plan text outside them.
 - `Deviations:` stays `none` when planning. A ruling that edits a step adds the entry ID there (`SKILL_DIR/references/deviation.md`).

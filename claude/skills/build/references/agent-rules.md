@@ -18,6 +18,7 @@ These bind you, and project files win over global ones where they conflict:
 - Before you use or plan around a function, type, flag, command or library API, read its definition or documentation. If you cannot verify it, write `unverified` next to it and do not build on it.
 - Never invent requirements, behavior or constraints. Missing information becomes a question or a finding, not an assumption.
 - If something you were told in your prompt or an artifact contradicts the code, the code is the fact. Report the contradiction.
+- A check that fails in your work (a test, a build, a measurement, a `Done when:` condition) is yours to resolve. Find its cause until you can cite it, then fix it. When the fix is outside what you may change, the cited cause goes in the finding or the deviation request you write. A suspected cause is never a reason to hand back.
 
 ## Context economy
 
@@ -84,14 +85,12 @@ Then return status `questions` and wait to be resumed.
 Your final message, the hand-back to the orchestrator, is this block and nothing else. Findings, evidence and reasoning go in the files you write, not in the hand-back.
 
 ```
-STATUS: done | questions | deviation | blocked
+STATUS: done | questions | deviation
 VERDICT: <see below; omit the line when it does not apply>
 FILES: <paths written or edited>
 SUMMARY: <at most 3 lines>
 ```
 
 `VERDICT` is what the orchestrator routes on, so it does not open your file to find it: the `Verdict:` or `Ruling:` value of the file you wrote, or, for a review file that has neither, `findings` or `none`.
-
-`blocked` means the work cannot be finished as specified and no deviation fixes it. State the blocker and its evidence in `SUMMARY` and in the file you own.
 
 No command you started may still be running when you send it: wait for it or kill it. A live background command blocks the reports you send when you are resumed.

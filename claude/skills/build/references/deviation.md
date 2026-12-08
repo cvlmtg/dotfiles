@@ -52,10 +52,10 @@ Stop the work that depends on it and return status `deviation`.
 
 The arbiter applies it to every entry, in order, and stops at the first ruling.
 
-1. **Shortcut.** Apply the shortcut test in CLAUDE.md's Plan Deviation Rule to the resulting code, not the diff. A shortcut that fails it is `REJECTED (shortcut)`: the agent continues with the plan as written, or returns `blocked` if the plan cannot be finished as written. One that passes goes on to step 2.
+1. **Shortcut.** Apply the shortcut test in CLAUDE.md's Plan Deviation Rule to the resulting code, not the diff. A shortcut that fails it is `REJECTED (shortcut)`: the agent continues with the plan as written. One that passes goes on to step 2.
 2. **Evidence.** Read the cited code. If the reason does not hold, the ruling is `REJECTED (unverified)`.
 3. **Alternatives.** Add any reasonable alternative the request missed. Describe it as a design: types, ownership, funnels, data flow, invariants. Never as an algorithm body or code. Rank them as CLAUDE.md's Plan Deviation Rule says. If the plan's own approach ranks first, the ruling is `REJECTED (plan is better)`.
-4. **Escalation.** The ruling is `ESCALATED` if the top alternative meets the asking rule in `SKILL_DIR/references/agent-rules.md`.
+4. **Escalation.** The ruling is `ESCALATED` if the top alternative meets the asking rule in `SKILL_DIR/references/agent-rules.md`, or if no alternative, the plan's own included, can finish the work.
 5. Otherwise the ruling is `APPROVED (<letter>)`. When the chosen alternative is one you added, or it changes a type, signature, ownership boundary or data flow that a step whose `Status:` is `pending` uses, run **What to check** of `$HOME/.claude/agents/build-architect.md` on the design as the fold leaves it, and fold what those checks require.
 
 Write the ruling under the entry and set `Status:` to the ruling. An `APPROVED` ruling also folds the entry into the plan (see **Folding**).
@@ -69,7 +69,7 @@ For `ESCALATED`, also write the question for the user:
 
 ```
 Question: <one line>
-Criterion: <the escalation criterion the top alternative meets>
+Criterion: <the escalation criterion that fired>
 Options:
 1. <alternative> (recommended): <consequence>
 2. <alternative>: <consequence>

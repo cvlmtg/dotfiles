@@ -59,7 +59,6 @@ An agent's final message is only its status block (defined in `references/agent-
 - `done`: continue.
 - `questions`: see **Asking the user**, then resume the same agent with `SendMessage`, passing the answers.
 - `deviation`: see **Deviations**, then resume the same agent with the ruling.
-- `blocked`: stop the run and report the blocker to the user verbatim with the agent's evidence. Do not substitute a cheaper path.
 
 A tool call that fails for a reason outside the run, such as a permission check that gave no verdict, is sent again as-is until the harness ends the turn; it is not a reason to pause the run.
 
