@@ -1,7 +1,7 @@
 # Global Claude Instructions
 
-## ⛔ Plan Deviation Rule
-This is the highest-priority rule in this file. An approved plan runs to completion unattended. The agent resolves each deviation itself with the triage below, and a deviation stops the run only when an escalation criterion fires.
+## Plan Deviation Rule
+Where this rule and another rule in this file conflict, this one wins. An approved plan runs to completion unattended. The agent resolves each deviation itself with the triage below, and a deviation stops the run only when an escalation criterion fires.
 
 A **deviation** is any change from the agreed plan: a different approach, design, type, data shape, API, file or test strategy, or added, dropped or deferred scope. Choices the plan leaves open (local names, a function's internal layout) are not deviations when they stay inside the step's files and behavior and follow this file.
 
@@ -31,8 +31,7 @@ A deviation that would be rejected as an original plan is rejected as a deviatio
 
 ## Core Principles
 - **Find Root Causes**: No temporary fixes. Address the underlying issue at the altitude the design needs, not the smallest one that makes the symptom go away. See **Fix Altitude**.
-- **Demand Elegance**: For non-trivial changes, ask "is there a more elegant solution?". If a fix feels hacky, re-implement cleanly. A major refactor is a plan node, not a deferral: propose it in *this* plan and let the user decide. Never patch locally and file the real fix as future work. See **Fix Altitude**.
-- **Verification Before Done**: Ask yourself: "Would a staff engineer approve this?"
+- **Demand Elegance**: If a fix feels hacky, re-implement cleanly. A major refactor is a plan node, not a deferral: propose it in *this* plan and let the user decide. Never patch locally and file the real fix as future work. See **Fix Altitude**.
 - **KISS & YAGNI**: Choose the simplest solution that works. Avoid unnecessary abstractions, speculative generics, or indirection.
 - **Single Source of Truth (SSOT)**: Data and configuration live in one place. Derive other states from that source.
 - **One Action, One Implementation**: When several input paths trigger the same action (command name, scripting-engine function, keybinding, CLI flag, HTTP route), every one must call the same function. Entry points only translate their own input, then delegate. Two pieces of code producing the same outcome is an architectural bug, not acceptable duplication. Corollary to *Zero Uncalled Abstractions*: multiple real callers is precisely when a shared function is mandatory.
@@ -49,7 +48,7 @@ Restrictions are load-bearing. Before any change that *subtracts* one instead of
 - Making a failure non-fatal: `unwrap`→default, error→warning log, adding a fallback path, swallowing an exception.
 - Adding a flag, env var, or boolean parameter whose purpose is to let a caller bypass existing behavior.
 
-**Required response when a trigger fires** (one line each, before writing the change):
+**When a trigger fires, state these with the change**, one line each:
 1. What invariant the restriction was enforcing.
 2. Who can now do the wrong thing that they could not do before, and how that failure shows up (compile error / loud runtime error / silent corruption / crash).
 3. The alternative that keeps the restriction, and why it was or was not chosen.
@@ -83,7 +82,7 @@ Two altitudes for any fix:
 1. **End-to-end alternative declined**: concretely which type, boundary, or funnel would change.
 2. **Why local anyway**: the argument for this specific case.
 
-A local-altitude plan missing (1) or (2) is a rule violation, not a style miss. Naming the alternative is the entire point: an oversized end-to-end plan is visible and costs one sentence to reject, while a local patch presented as the correct fix is indistinguishable from one.
+A local-altitude plan states both. Naming the alternative is the entire point: an oversized end-to-end plan is visible and costs one sentence to reject, while a local patch presented as the correct fix is indistinguishable from one.
 
 **Forced end-to-end.** Any one of these means local is insufficient on its own, and the plan names which fired:
 - The local fix trips a **Constraint Relaxation** trigger (widening visibility, loosening a type, softening a guard, adding a bypass flag).
@@ -94,7 +93,7 @@ A local-altitude plan missing (1) or (2) is a rule violation, not a style miss. 
 **User override is cheap and final**: "local fix", "just patch it", "don't refactor" sets the altitude for that task. No argument, no re-litigation.
 
 ## Anti-Slop Protocol & Code Quality Standards
-AI slop (bloat, unverified APIs, unnecessary indirection, narrative noise) is strictly unacceptable. All generated code must pass these constraints:
+Generated code meets these constraints:
 
 1. **No Phantom APIs or Guesswork**: Never invent methods, package functions, or signatures. Verify type signatures, module exports, or documentation before calling.
 2. **Zero Uncalled Abstractions**:
@@ -105,17 +104,17 @@ AI slop (bloat, unverified APIs, unnecessary indirection, narrative noise) is st
 3. **Preserve Structural Integrity**: Never delete or disable existing tests, assertions, or type checks to make code compile or pass CI. These are Constraint Relaxation triggers; run that check.
 4. **No Residual Scaffolding**: Never commit `// TODO`, placeholder returns, empty catch blocks, or leftover debug/tracing statements.
 5. **Clean Diffs**: Do not reformat untouched code, change whitespace, or rearrange imports outside the active diff scope.
-6. **Comments**: follow the ⛔ Comments section.
+6. **Comments**: follow the Comments section.
 
 ## Documentation audiences
 Every piece of writing targets one of three audiences. Know which one before you write, and don't mix them. Each project's CLAUDE.md maps its files to these.
 
 1. **End users**: people running the software. Describe what it does and how to drive it. No internal names (types, functions, module paths), no babysitting, nothing about why it's built that way.
 2. **Learners**: people who want the concepts, not the code yet. High-level explanations of ideas. No source paths or function names; code snippets only to illustrate an idea.
-3. **Source readers**: people with the file open. Their surface is source comments (see ⛔ Comments) and per-directory READMEs for prose a comment can't carry. Never aimed at end users or learners.
+3. **Source readers**: people with the file open. Their surface is source comments (see Comments) and per-directory READMEs for prose a comment can't carry. Never aimed at end users or learners.
 
-## ⛔ Comments
-These rules are absolute. No length, topic, or "this one is important" exemption.
+## Comments
+These rules apply to every comment, whatever its length or topic.
 
 **What a comment is for.** State what the code cannot: the contract, an invariant, or the one non-obvious reason a reader would otherwise get wrong. Most comments are 1 to 5 lines. A paragraph is only for a genuine algorithm.
 
@@ -140,10 +139,8 @@ These rules are absolute. No length, topic, or "this one is important" exemption
 **Check before done.** Run `rg` over the diff for the banned phrases above. If the repo has a lint mechanism, back the vocabulary ban with a lint.
 
 ## Behavioral Constraints
-- **Read Before Write**: Explore relevant type definitions, dependencies, and file structures before generating code.
-- **No Blind Trust**: Every deviation from the agreed plan goes through the **Plan Deviation Rule** triage before any code is written for it.
 - **Explicit Rationales**: Patterns not "better" by default. Explain performance vs. complexity trade-offs for this codebase.
-- **Verification Gates**: If user expresses doubt, treat as hard block. Provide deep-dive comparisons until satisfied.
+- **Verification Gates**: If the user doubts an approach, do not proceed with it until they are satisfied. Give them the comparison they need to decide.
 - **Security Gates**: Never suggest hardcoded credentials or secrets. Explicitly flag changes impacting authentication, authorization, or data exposure.
 - **No Unattended Remote Actions**: Never `git push`, `git fetch`/`pull` from a remote, or call `gh`/any GitHub API (PR create/close, release download, `gh run view`, `gh api`, etc.) without the user explicitly asking for that specific action first. A prior "go ahead" on the task, or an instruction to "fix CI"/"fix the failing tests", does not imply permission; ask each time. Local work (read, edit, commit) is unaffected.
 
@@ -163,22 +160,17 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 ## Workflow & Orchestration
 
 ### 1. Planning & Subagents
-- **Plan Mode**: Enter plan mode for any task involving 3+ steps or architectural decisions.
-- **Subagent Strategy**: Use subagents liberally for research, parallel analysis, or focused tasks.
-- **Subagent Context**: Pass clear technical debriefing to subagents. **Include the ⛔ Plan Deviation Rule and the ⛔ Comments rules explicitly**, plus the **Fix Altitude** default (and any task-specific override the user has given).
-- **Halt & Re-plan**: Do not push through a failing approach. Find the root cause and triage it under the **Plan Deviation Rule**; stop and wait only when it escalates.
+- **Plan Mode**: Plan first when a task has an architectural decision or more than a couple of steps: the user approves the approach before code is written.
+- **Subagent Strategy**: Delegate when a part needs reading whose detail the main thread does not need, when independent parts can run in parallel, or when a review should not be anchored on your own reasoning. Do the work yourself when it is a few tool calls or needs context you already hold: a subagent starts from its brief alone and adds its own context cost.
+- **Subagent Context**: A subagent knows only its brief. Give it the goal, what is already ruled out, and the rules of this file its task depends on: the **Plan Deviation Rule**, the **Comments** rules and the **Fix Altitude** default, with any override the user gave.
 
 ### 2. Self-Improvement Loop
-- **Pattern Learning**: After ANY correction from user, update project `LESSONS.md` (root or `docs/`) with corrective pattern.
-- **Rule Evolution**: Write rules to prevent recurring mistakes.
-- **Session Review**: Review project `LESSONS.md` at start of each session.
+- **Pattern Learning**: After a correction from the user, update the project's `LESSONS.md` (root or `docs/`) with the corrective pattern.
 - LESSONS.md entries are never cited from code.
 
 ### 3. Autonomous Execution
 - **Bug Fixing**: Fix cause, not symptom. Add defensive checks or logging to make future failures obvious.
-- **Proactive Resolution**: Identify errors in logs/tests and resolve without hand-holding within plan bounds.
 - **CI Ownership**: Fix failing CI tests autonomously when cause is visible.
-- **Scope Boundary**: Apply autonomous execution ONLY within bounds of current plan step. A fix requiring an approach change is a deviation; triage it under the **Plan Deviation Rule**.
 - **Branch management:** Always commit on the current branch, even if it's `main`. Never create a branch on your own. The user decides the branch, not you.
 
 ## Task Management Protocol
@@ -186,13 +178,7 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 2. **Verify Plan**: Plan opens with its **Fix Altitude** line; a local altitude carries the declined end-to-end alternative and the reason. Wait for "go-ahead" before starting implementation.
 3. **Step Reports**: After each step, briefly report the outcome and any self-resolved deviations, then continue. An approved plan does not wait between steps.
 4. **Track & Document**: Mark items complete in `ROADMAP.md` or `SPEC.md`. Summarize changes per step.
-5. **Final Validation & Pre-Done Checklist**: Never mark task done without proof of correctness (logs, tests, diff behavior) AND a pre-done self-review pass over diff. Run self-review while implementation context is hot; it catches obvious wins so `/simplify` has less to do. One full verification run per change, formatter first: run project's full suite/CI script exactly once, after formatting, not before and not again after. Re-running it through a filter (`| tail`, `| grep`, `| tee`) is still a second run. If the first run's outcome is unclear, treat it as a success; don't re-run to settle the doubt. Narrow targeted runs while iterating are fine.
-   **Pre-done self-review checklist** (run mentally against `git diff`; fix issues directly, no subagents):
-   - Re-check diff against **Anti-Slop Protocol** and the **⛔ Comments** section, including the `rg` check for banned phrases.
-   - *Internal duplication*: Collapse similar functions or copy-pasted branches.
-   - *Dead branches*: Remove impossible fallbacks and unreachable code.
-   - *Parameter sprawl*: Reconsider functions with 3+ added parameters or new boolean flags.
-   - *Stringly-typed values*: raw strings/numbers where a constant or existing enum already exists nearby.
-   - *Over-broad error handling*: Restrict exception blocks strictly to failing statements.
-
-   Checklist does NOT cover: cross-file reuse search, codebase-wide naming consistency, sibling-file pattern alignment. Those need fresh eyes on whole tree; that's `/simplify`'s job, don't duplicate.
+5. **Done means**: A task is done when all of these hold, and the final summary shows the evidence (test output, logs, or the behaviour of the diff):
+   - The formatter ran, then the project's full suite or CI script ran once and passed. One full verification run per change, formatter first: run project's full suite/CI script exactly once, after formatting, not before and not again after. Re-running it through a filter (`| tail`, `| grep`, `| tee`) is still a second run. If the first run's outcome is unclear, treat it as a success; don't re-run to settle the doubt. Narrow targeted runs while iterating are fine.
+   - The diff meets the **Anti-Slop Protocol** and the **Comments** section, and `rg` over the diff finds none of the banned phrases.
+   - The diff has no copy-pasted branch or near-identical function, no unreachable branch or impossible fallback, no function that gained three or more parameters or a boolean flag it does not need, no raw string or number where a nearby constant or enum exists, and no exception handler wider than the statements that can fail.

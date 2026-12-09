@@ -17,15 +17,11 @@ The review works on two layers. The user can widen either one explicitly.
 
 Anything else you notice, such as a pre-existing bug on an unchanged line or in an imported file, goes to Out of Scope.
 
-**Commit history inside the range is not scope information.** Whatever produced the code — one commit or twenty, a prior "quality review" commit among them — the code in the range is reviewed in full, at full depth:
-- Code an earlier review already covered is reviewed again. A previous pass is not evidence of quality: its findings may have been reported but never fixed, fixed wrongly, or invalidated by later edits.
-- The fixes an earlier review produced are themselves code in the range, and get the same scrutiny as everything else.
-- Never narrow the range, skip files, or shorten the checklist because of what a commit message claims was done.
-- A finding is never downgraded, omitted, or marked "already known" because a previous review surfaced it. Report it as if seen for the first time.
+**Commit history inside the range is not scope information.** Review the code in the range in full, whatever its history. An earlier review of the same code may have gone unfixed, been fixed wrongly or been invalidated by later edits, and its fixes are code in the range too. A commit message is not evidence of what was done, so a finding an earlier review also surfaced is reported like any other.
 
 If the user gave no explicit range and the diff touches 5 or more files, ask whether they want a focused or broad review before starting. If they did give a range, review it as given — don't ask to shrink it.
 
-The duplication hunt (§4) and the dead-code hunt (§5) are deliberately **not** bounded by this scope — a duplicate's twin, or code orphaned elsewhere in the tree by this diff, can live anywhere in the tree, and a finding is never downgraded for sitting outside the reviewed files.
+The duplication hunt (§4) and the dead-code hunt (§5) are not bounded by this scope — a duplicate's twin, or code orphaned elsewhere in the tree by this diff, can live anywhere in the tree, and a finding is never downgraded for sitting outside the reviewed files.
 
 ---
 
@@ -35,7 +31,7 @@ The duplication hunt (§4) and the dead-code hunt (§5) are deliberately **not**
 2. Read stated rules and architectural invariants — these are the highest-priority things to check. Read the project's `CLAUDE.md` if one exists, and also the global `~/.claude/CLAUDE.md` if one exists — global principles (SSOT, One Action One Implementation, Zero Uncalled Abstractions, Fail Fast, etc.) apply even when the project has no CLAUDE.md of its own
 3. Enumerate the **actions** the diff introduces or touches — each distinct outcome the code produces (validate X, format Y, resolve a path, dispatch a command). For each, search the whole codebase for another implementation of that same outcome: by name, by call site, by the data it reads/writes — not by text similarity alone. Renamed, reordered, and differently-styled duplicates are the ones grep misses and the ones that matter most
 4. When the diff removes, replaces, or stops calling something, check whether anything upstream lost its last caller — search the whole codebase the same way step 3 does for duplication, before assuming it's a normal edit
-5. For large scopes (5+ files), use parallel subagents to review independent files or categories simultaneously
+5. Delegate parts of a large review to parallel subagents when the parts are independent, such as separate modules or the whole-tree hunts of §4 and §5. A review that fits in one context stays in one
 6. Work through the checklist below; skip categories clearly irrelevant to the task. §4 and §5 always run
 
 ---
@@ -106,7 +102,7 @@ Goal is less logic to reason about, not fewer lines. Never propose condensing a 
 - Indirection with no second caller: pass-through wrappers, single-implementation interfaces, parameters only ever passed one value
 - Dense expressions hiding several steps (nested ternaries, chained comprehensions) that are clearer split out
 
-**Hard guardrail — do not trade correctness for brevity:**
+**Guardrail: a simplification keeps behavior identical.**
 - Behavior must be identical for every input, including edge cases and error paths
 - Never propose dropping a branch because it *looks* unreachable — prove it, or report it as a question instead of a simplification
 - Never propose removing input validation, bounds checks, or error handling as "redundant" unless a guaranteeing invariant is named
