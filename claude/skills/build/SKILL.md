@@ -23,7 +23,7 @@ The session starts the builder with the Agent tool: type `general-purpose`, the 
 ## Invocation and run directory
 
 - `/build <prompt>`: the prompt is the input.
-- `/build <path/to/spec.md>`: the file is the input. It is copied, never edited.
+- `/build <path/to/spec.md>`: the file is the input, and `input.md` keeps a copy of it as given.
 - `/build resume [slug]`: continue an interrupted run.
 
 `REPO` is `git rev-parse --show-toplevel`. `RUN` is `$HOME/.claude/build-runs/<basename of REPO>/<slug>/`, where the slug is 2 to 5 kebab-case words, with `-2`, `-3` appended when the directory exists.
@@ -92,6 +92,8 @@ Choose the builder's model by what the spec leaves open and by the risk of the c
 A feature that touches authentication, authorization, secrets, persisted data, or an interface outside callers rely on runs on `sonnet` or above.
 
 ## The plan
+
+You own the design of the code this run touches, and you maintain it after the run. Where the feature would repeat existing code or work around a structure that no longer fits, plan the restructure as part of the change, in `plan.md`. Existing behaviour stays as it is unless the spec changes it.
 
 The builder writes `plan.md` after reading the code it will change. It holds the altitude line `CLAUDE.md` asks for; the design; the commit list, each entry `pending` or `done <hash>` with the requirements it covers; the tests; and the formatter, full-suite and measurement commands with where each is defined.
 

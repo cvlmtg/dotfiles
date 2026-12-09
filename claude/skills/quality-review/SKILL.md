@@ -55,8 +55,7 @@ Report each issue once, in the category that gives it the highest severity. An i
 - Check the project's planning and rules files too (`PLAN.md`, `ROADMAP.md`, `SPEC.md`, `GOALS.md`, `CLAUDE.md`, `LESSONS.md`, whichever exist): look for references to completed work that should be marked done, open questions that have since been answered, decisions that contradict the current implementation, or architectural descriptions that no longer match the code
 
 ### 2. Project Invariants
-- Read the project's `CLAUDE.md` for stated rules and architectural invariants
-- Verify the modified code respects all of them (e.g. forbidden patterns, required abstractions, data model constraints, naming conventions)
+- Verify the modified code respects every rule and invariant in the instruction files read in Execution Strategy step 2 (e.g. forbidden patterns, required abstractions, data model constraints, naming conventions)
 - Flag any violation as `[high]` (or `[critical]` if the invariant guards security or data integrity) — these are the rules the project author set deliberately
 
 ### 3. Logical Correctness
@@ -164,5 +163,3 @@ End with a short **Summary** section:
 Issues outside the findings scope (see Scope) do **not** go in the main findings. Append them in a separate **"Out of Scope"** section at the very end of the report, each with file and a brief description, and let the user decide whether to address them.
 
 Duplicates the diff creates or perpetuates and code the diff orphans are in the findings scope even when the other location lives outside the reviewed files. Pre-existing dead code or duplication the diff doesn't touch goes to Out of Scope.
-
-Be direct and specific. Don't pad the report.

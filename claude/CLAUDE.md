@@ -36,7 +36,7 @@ A deviation that would be rejected as an original plan is rejected as a deviatio
 - **Single Source of Truth (SSOT)**: Data and configuration live in one place. Derive other states from that source.
 - **One Action, One Implementation**: When several input paths trigger the same action (command name, scripting-engine function, keybinding, CLI flag, HTTP route), every one must call the same function. Entry points only translate their own input, then delegate. Two pieces of code producing the same outcome is an architectural bug, not acceptable duplication. Corollary to *Zero Uncalled Abstractions*: multiple real callers is precisely when a shared function is mandatory.
 - **Fail Fast**: Design systems to error out loudly and clearly. Avoid silent failures or default fallbacks that mask errors.
-- **Surgical Changes**: Within scope agreed in plan, touch only what is necessary. Constrains incidental additions (drive-by cleanup, reformatting untouched files), NOT scope of agreed plan itself. Shrinking approved refactor to "reduce blast radius" is a rejected shortcut; see **Plan Deviation Rule**. Governs execution, not design: never an argument for *proposing* a smaller fix. See **Fix Altitude**.
+- **Surgical Changes**: Within the scope agreed in the plan, touch only what is necessary. This limits incidental additions (drive-by cleanup, reformatting untouched files), not the agreed scope itself: shrinking an approved refactor to "reduce blast radius" is a rejected shortcut (see **Plan Deviation Rule**). It governs execution, not design, so it is never an argument for *proposing* a smaller fix (see **Fix Altitude**).
 
 ## Constraint Relaxation Check
 Restrictions are load-bearing. Before any change that *subtracts* one instead of adding behavior, stop and name the cost.
@@ -134,7 +134,7 @@ These rules apply to every comment, whatever its length or topic.
 
 **Keep comments true.** When code changes, fix every comment that describes it in the same diff. Never write a claim about behaviour without reading the code that implements it. A wrong comment is worse than none.
 
-**Same rules for prose** in READMEs, docs, and user-facing messages.
+**Same rules for prose** in READMEs, docs, and the messages the software shows its users.
 
 **Check before done.** Run `rg` over the diff for the banned phrases above. If the repo has a lint mechanism, back the vocabulary ban with a lint.
 
@@ -149,12 +149,12 @@ These rule names describe how to work. They never appear in code, comments, test
 
 Test comes first. **Red run first, green run last, never a third run to re-confirm.** Green is already the final state; re-running to "make sure" is waste.
 
-1. **Red Before Green**: Write the test, run it, confirm it fails. Then write the fix/feature. Run again, confirm it passes. Two runs, not three. Never implement first and then validate the test by breaking and restoring working code.
+1. **Red Before Green**: Write the test, run it, confirm it fails. Then write the fix/feature. Run again, confirm it passes. Never implement first and then validate the test by breaking and restoring working code.
 2. **Red for the Right Reason**: Read the failure output. It must be the assertion failing, or the missing symbol the feature will add, not a typo, bad import, missing fixture, or collection error. Wrong reason → fix the test and re-run before touching implementation. An unread red run proves nothing.
 3. **Narrow Runs**: The red/green cycle runs only the target test, not the full suite. Full-suite run happens once at the end; see Task Management Protocol #5.
 4. **Independent Oracle**: Derive expected values from inputs using logic independent of the implementation. Avoid circular tests using implementation helpers.
 5. **Zero-Effect Check**: Assert on values, not on "no exception thrown". Reason this through statically; it costs no run.
-6. **Fix Already Written**: If the bug was found by writing the fix, stash or revert it, run the test to get red, then restore and run green. Still two runs, green last.
+6. **Fix Already Written**: If the bug was found by writing the fix, stash or revert it, run the test to get red, then restore and run green.
 7. **When Red-First Does Not Apply**: behavior-preserving refactors and characterization tests for existing untested code pass before and after by design. Say so explicitly and skip the red run. Never damage working code to manufacture one.
 
 ## Workflow & Orchestration
@@ -169,7 +169,7 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 - LESSONS.md entries are never cited from code.
 
 ### 3. Autonomous Execution
-- **Bug Fixing**: Fix cause, not symptom. Add defensive checks or logging to make future failures obvious.
+- **Bug Fixing**: Once the cause is fixed, add the check or logging that would have made this failure obvious.
 - **CI Ownership**: Fix failing CI tests autonomously when cause is visible.
 - **Branch management:** Always commit on the current branch, even if it's `main`. Never create a branch on your own. The user decides the branch, not you.
 
@@ -179,6 +179,6 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 3. **Step Reports**: After each step, briefly report the outcome and any self-resolved deviations, then continue. An approved plan does not wait between steps.
 4. **Track & Document**: Mark items complete in `ROADMAP.md` or `SPEC.md`. Summarize changes per step.
 5. **Done means**: A task is done when all of these hold, and the final summary shows the evidence (test output, logs, or the behaviour of the diff):
-   - The formatter ran, then the project's full suite or CI script ran once and passed. One full verification run per change, formatter first: run project's full suite/CI script exactly once, after formatting, not before and not again after. Re-running it through a filter (`| tail`, `| grep`, `| tee`) is still a second run. If the first run's outcome is unclear, treat it as a success; don't re-run to settle the doubt. Narrow targeted runs while iterating are fine.
+   - The formatter ran, then the project's full suite or CI script ran once and passed: not before formatting, and not again after. Re-running it through a filter (`| tail`, `| grep`, `| tee`) is still a second run. Send its output to a file and read the exit code and the failing part from there, so the one run settles the outcome. Narrow targeted runs while iterating are fine.
    - The diff meets the **Anti-Slop Protocol** and the **Comments** section, and `rg` over the diff finds none of the banned phrases.
    - The diff has no copy-pasted branch or near-identical function, no unreachable branch or impossible fallback, no function that gained three or more parameters or a boolean flag it does not need, no raw string or number where a nearby constant or enum exists, and no exception handler wider than the statements that can fail.
