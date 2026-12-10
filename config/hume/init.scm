@@ -9,13 +9,12 @@
 (load-plugin! "core:undotree")
 (load-plugin! "core:git-diff")
 (load-plugin! "core:colorizer")
-(load-plugin! "core:steel-server")
 (load-plugin! "core:markdown")
 
 ; ---------------------------------------------------------------------
 
 (configure-statusline!
-  '("Position" "steel:git-branch" "FilePath" "Language" "ReadOnly" "DirtyIndicator")
+  '("Position" "custom:git-branch" "FilePath" "Language" "ReadOnly" "DirtyIndicator")
   '()
   '("MacroRecording" "Pipe" "SearchMatches" "Diagnostics" "KittyProtocol" "Separator" "Mode"))
 
@@ -57,10 +56,10 @@
   "Remove trailing spaces and tabs."
   (lambda (pane)
     (when (selections-charwise? pane)
-      (select-all pane))
-    (when (sift-within pane "(?m)[ \t]+$")
-      (delete-selection pane)
-      (keep-primary-selection pane))))
+      (call! "select-all" pane))
+    (when (call! "sift-within" pane "(?m)[ \t]+$")
+      (call! "delete-selection" pane)
+      (call! "keep-primary-selection" pane))))
 
 ; LSP -----------------------------------------------------------------
 
@@ -73,19 +72,14 @@
 ; TAB -----------------------------------------------------------------
 
 ; Complete after a letter; insert a tab everywhere else (start of line,
-; after whitespace/punctuation). Steel has no char-alphabetic?, so "letter"
-; is tested as "has case" — covers Latin/Greek/Cyrillic, excludes digits,
-; punctuation, and caseless scripts.
-(define (cased-letter? c)
-  (not (char=? (char-upcase c) (char-downcase c))))
-
+; after whitespace/punctuation).
 (define (letter-before-cursor? pane)
   (let ([head (call! "stdlib/cursor-char-offset" (buffer-selections pane))])
     (and head
          (let* ([line (char-offset->line pane head)]
                 [col  (- head (line->char-offset pane line))])
            (and (> col 0)
-                (cased-letter?
+                (char-alphabetic?
                   (string-ref (car (buffer-lines pane
                                                  #:range (hash 'start-line line 'end-line (+ line 1))))
                               (- col 1))))))))
@@ -94,13 +88,13 @@
   "Complete after a letter, otherwise insert a tab."
   (lambda (pane)
     (if (letter-before-cursor? pane)
-        (completion-trigger pane)
+        (call! "completion-trigger" pane)
         (insert-key! pane "tab"))))
 
 (bind-key! 'insert "tab" "tab-or-complete")
 
 (define (line-has-text? line)
-  (not (equal? (trim line) "")))
+  (not (string-null? (string-trim-both line))))
 
 (define (selection-lines bid sel)
   (let ([a (selection-anchor sel)]
@@ -117,25 +111,24 @@
   (and (selections-linewise? bid)
        (let ([sels (buffer-selections bid)])
          (and sels
-              (call! "stdlib/find"
-                     line-has-text?
-                     (apply append
-                            (map (lambda (sel) (selection-lines bid sel))
-                                 sels)))))))
+              (find line-has-text?
+                    (apply append
+                           (map (lambda (sel) (selection-lines bid sel))
+                                sels)))))))
 
 (define-command! "indent-or-focus-pane"
   "Indent when every selection is linewise with text, otherwise focus the next pane."
   (lambda (bid)
     (if (indent-would-edit? bid)
-        (indent bid)
-        (pane-focus-next bid))))
+        (call! "indent" bid)
+        (call! "pane-focus-next" bid))))
 
 (define-command! "unindent-or-focus-pane"
   "Unindent when every selection is linewise with text, otherwise focus the next pane."
   (lambda (bid)
     (if (indent-would-edit? bid)
-        (unindent bid)
-        (pane-focus-prev bid))))
+        (call! "unindent" bid)
+        (call! "pane-focus-prev" bid))))
 
 ; Without the kitty protocol, Tab and Ctrl-i are the same byte (0x09), so
 ; rebinding "tab" here also removes jump-forward from the keyboard entirely.
@@ -152,7 +145,7 @@
 ; Without staged changes, on against HEAD when the tree is dirty
 ; (`git diff --quiet` exits 1), HEAD^ when it is clean (exits 0).
 (define (log-git-diff-failure result)
-  (log! 'warning (string-append "git diff failed: " (trim (hash-ref result 'stderr)))))
+  (log! 'warning (string-append "git diff failed: " (string-trim-both (hashmap-ref result 'stderr)))))
 
 (define-command! "toggle-inline-diff-auto"
   "Toggle inline git diff: against the index when the file has staged changes, else against HEAD when the tree is dirty, HEAD^ when clean."
@@ -163,15 +156,15 @@
           (call! "git-diff/toggle-inline-diff" pane))
         (let ([path (buffer-path pane)])
           (when path
-            (let ([cwd (parent-name path)])
-              (spawn-async! "git" (list "diff" "--cached" "--quiet" "--" (file-name path))
+            (let ([cwd (path-parent path)])
+              (spawn-async! "git" (list "diff" "--cached" "--quiet" "--" (path-file-name path))
                 (lambda (staged)
-                  (let ([code (hash-ref staged 'exit)])
+                  (let ([code (hashmap-ref staged 'exit)])
                     (cond [(equal? code 1) (call! "git-diff/show-inline-diff" pane ":0")]
                           [(equal? code 0)
                            (spawn-async! "git" '("diff" "--quiet" "HEAD")
                              (lambda (result)
-                               (let ([code (hash-ref result 'exit)])
+                               (let ([code (hashmap-ref result 'exit)])
                                  (cond [(equal? code 0) (call! "git-diff/show-inline-diff" pane "HEAD^")]
                                        [(equal? code 1) (call! "git-diff/show-inline-diff" pane "HEAD")]
                                        [else (log-git-diff-failure result)])))
@@ -187,7 +180,7 @@
   "Follow the Markdown link under the cursor, else toggle the fold starting on its line."
   (lambda (pane)
     (unless (call! "markdown/follow-link" pane)
-      (toggle-fold pane))))
+      (call! "toggle-fold" pane))))
 
 (bind-key! 'normal "enter" "markdown-follow-or-fold" #:keymap "markdown-keys")
 
