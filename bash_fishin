@@ -57,8 +57,8 @@ git() {
 
 # git status
 function g() {
-  local has_staged_files=$(git status --porcelain 2>/dev/null | egrep '^(M|A|D|R)' | wc -l)
-  local has_files=$(git status --porcelain 2>/dev/null | egrep '^ M' | wc -l)
+  local has_staged_files=$(git status --porcelain 2>/dev/null | grep -E '^(M|A|D|R)' | wc -l)
+  local has_files=$(git status --porcelain 2>/dev/null | grep -E '^ M' | wc -l)
 
   if [[ -n "$1" ]]; then
     local file="$1"
@@ -93,7 +93,7 @@ function g() {
 # git add -A
 # git commit --amend
 function ga() {
-  local has_staged_files=$(git status --porcelain 2>/dev/null | egrep '^(M|A|D|R)' | wc -l)
+  local has_staged_files=$(git status --porcelain 2>/dev/null | grep -E '^(M|A|D|R)' | wc -l)
 
   if [[ $has_staged_files -eq 0 ]]; then
     git add -A
@@ -104,8 +104,8 @@ function ga() {
 
 # git commit -m 'blabla'
 function gc() {
-  local has_staged_files=$(git status --porcelain 2>/dev/null | egrep '^(M|A|D|R)' | wc -l)
-  local has_files=$(git status --porcelain 2>/dev/null | egrep '^( M|\?\?)' | wc -l)
+  local has_staged_files=$(git status --porcelain 2>/dev/null | grep -E '^(M|A|D|R)' | wc -l)
+  local has_files=$(git status --porcelain 2>/dev/null | grep -E '^( M|\?\?)' | wc -l)
 
   if [[ $has_staged_files -gt 0 ]]; then
     if [[ -n "$*" ]]; then
