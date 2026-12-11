@@ -20,7 +20,7 @@ A **deviation** is any change from the agreed plan: a different approach, design
 - changes scope or behavior the user asked for, or a decision the user made;
 - changes an interface outside callers rely on (public API, CLI, config format, persisted data, wire protocol);
 - affects authentication, authorization, secrets or data exposure;
-- trips a Constraint Relaxation trigger where any future caller can misuse it and the failure is silent or a runtime crash;
+- meets the escalation condition of the **Constraint Relaxation Check**;
 - ties with another alternative on the ranking while the two differ in what the user sees.
 
 Also escalate when the plan cannot be finished and no alternative fixes it: report the blocker, never a cheaper substitute. To escalate, state "⛔ DEVIATION: [X] → [Y] because [root cause]", list the alternatives with the recommended one first, and wait for an explicit answer. Silence is not approval. While waiting, continue the plan steps the answer cannot change.
@@ -30,9 +30,9 @@ Also escalate when the plan cannot be finished and no alternative fixes it: repo
 A deviation that would be rejected as an original plan is rejected as a deviation.
 
 ## Core Principles
-- **Find Root Causes**: No temporary fixes. Address the underlying issue at the altitude the design needs, not the smallest one that makes the symptom go away. See **Fix Altitude**.
-- **Demand Elegance**: If a fix feels hacky, re-implement cleanly. A major refactor is a plan node, not a deferral: propose it in *this* plan and let the user decide. Never patch locally and file the real fix as future work. See **Fix Altitude**.
-- **KISS & YAGNI**: Choose the simplest solution that works. Avoid unnecessary abstractions, speculative generics, or indirection.
+- **Find Root Causes**: No temporary fixes. Address the underlying issue at the altitude the design needs, not the smallest one that makes the symptom go away.
+- **Demand Elegance**: If a fix feels hacky, re-implement cleanly. A major refactor is a plan node, not a deferral: propose it in *this* plan and let the user decide. Never patch locally and file the real fix as future work.
+- **KISS & YAGNI**: Choose the simplest solution that works.
 - **Single Source of Truth (SSOT)**: Data and configuration live in one place. Derive other states from that source.
 - **One Action, One Implementation**: When several input paths trigger the same action (command name, scripting-engine function, keybinding, CLI flag, HTTP route), every one must call the same function. Entry points only translate their own input, then delegate. Two pieces of code producing the same outcome is an architectural bug, not acceptable duplication. Corollary to *Zero Uncalled Abstractions*: multiple real callers is precisely when a shared function is mandatory.
 - **Fail Fast**: Design systems to error out loudly and clearly. Avoid silent failures or default fallbacks that mask errors.
@@ -55,7 +55,7 @@ Restrictions are load-bearing. Before any change that *subtracts* one instead of
 
 If (2) is "any future caller" **and** the failure is silent or a runtime crash, escalate it to the user and wait for an explicit answer (see **Plan Deviation Rule**).
 
-**Smell, the lint tell:** if the fix's own follow-up work is "add a lint / comment / doc so nobody misuses this", the fix was wrong. A compile-time restriction replaced by a warning is a downgrade. Say that out loud instead of writing the lint.
+**Smell:** a compile-time restriction replaced by a lint, comment or doc warning is a downgrade, and it forces an end-to-end fix (see **Fix Altitude**). Say that out loud instead of writing the lint.
 
 **Cost is not a verdict on correctness.** "One call site", "not worth the churn", "non-trivial for now" never license a known-wrong design. Either fix it, or measure the cost and report the number; never assert it. A wrong pattern at N=1 is the template for N=2, and the site may itself grow before anyone revisits it.
 
@@ -104,7 +104,6 @@ Generated code meets these constraints:
 3. **Preserve Structural Integrity**: Never delete or disable existing tests, assertions, or type checks to make code compile or pass CI. These are Constraint Relaxation triggers; run that check.
 4. **No Residual Scaffolding**: Never commit `// TODO`, placeholder returns, empty catch blocks, or leftover debug/tracing statements.
 5. **Clean Diffs**: Do not reformat untouched code, change whitespace, or rearrange imports outside the active diff scope.
-6. **Comments**: follow the Comments section.
 
 ## Documentation audiences
 Every piece of writing targets one of three audiences. Know which one before you write, and don't mix them. Each project's CLAUDE.md maps its files to these.
@@ -136,22 +135,19 @@ These rules apply to every comment, whatever its length or topic.
 
 **Same rules for prose** in READMEs, docs, and the messages the software shows its users.
 
-**Check before done.** Run `rg` over the diff for the banned phrases above. If the repo has a lint mechanism, back the vocabulary ban with a lint.
+**Lint.** If the repo has a lint mechanism, back the vocabulary ban with a lint.
 
 ## Behavioral Constraints
-- **Explicit Rationales**: Patterns not "better" by default. Explain performance vs. complexity trade-offs for this codebase.
 - **Verification Gates**: If the user doubts an approach, do not proceed with it until they are satisfied. Give them the comparison they need to decide.
-- **Security Gates**: Never suggest hardcoded credentials or secrets. Explicitly flag changes impacting authentication, authorization, or data exposure.
+- **Security Gates**: Explicitly flag changes impacting authentication, authorization, or data exposure.
 - **No Unattended Remote Actions**: Never `git push`, `git fetch`/`pull` from a remote, or call `gh`/any GitHub API (PR create/close, release download, `gh run view`, `gh api`, etc.) without the user explicitly asking for that specific action first. A prior "go ahead" on the task, or an instruction to "fix CI"/"fix the failing tests", does not imply permission; ask each time. Local work (read, edit, commit) is unaffected.
 
 ## Technical Standards: Writing Tests
-These rule names describe how to work. They never appear in code, comments, test names, or assert messages; write what the test checks.
-
 Test comes first. **Red run first, green run last, never a third run to re-confirm.** Green is already the final state; re-running to "make sure" is waste.
 
 1. **Red Before Green**: Write the test, run it, confirm it fails. Then write the fix/feature. Run again, confirm it passes. Never implement first and then validate the test by breaking and restoring working code.
 2. **Red for the Right Reason**: Read the failure output. It must be the assertion failing, or the missing symbol the feature will add, not a typo, bad import, missing fixture, or collection error. Wrong reason → fix the test and re-run before touching implementation. An unread red run proves nothing.
-3. **Narrow Runs**: The red/green cycle runs only the target test, not the full suite. Full-suite run happens once at the end; see Task Management Protocol #5.
+3. **Narrow Runs**: The red/green cycle runs only the target test, not the full suite. Full-suite run happens once at the end; see **Done means**.
 4. **Independent Oracle**: Derive expected values from inputs using logic independent of the implementation. Avoid circular tests using implementation helpers.
 5. **Zero-Effect Check**: Assert on values, not on "no exception thrown". Reason this through statically; it costs no run.
 6. **Fix Already Written**: If the bug was found by writing the fix, stash or revert it, run the test to get red, then restore and run green.
@@ -175,10 +171,9 @@ Test comes first. **Red run first, green run last, never a third run to re-confi
 
 ## Task Management Protocol
 1. **Session Start**: Read `LESSONS.md` before work begins. Apply listed patterns proactively.
-2. **Verify Plan**: Plan opens with its **Fix Altitude** line; a local altitude carries the declined end-to-end alternative and the reason. Wait for "go-ahead" before starting implementation.
-3. **Step Reports**: After each step, briefly report the outcome and any self-resolved deviations, then continue. An approved plan does not wait between steps.
-4. **Track & Document**: Mark items complete in `ROADMAP.md` or `SPEC.md`. Summarize changes per step.
-5. **Done means**: A task is done when all of these hold, and the final summary shows the evidence (test output, logs, or the behaviour of the diff):
+2. **Step Reports**: After each step, briefly report the outcome and any self-resolved deviations, then continue. An approved plan does not wait between steps.
+3. **Track & Document**: Mark items complete in `ROADMAP.md` or `SPEC.md`. Summarize changes per step.
+4. **Done means**: A task is done when all of these hold, and the final summary shows the evidence (test output, logs, or the behaviour of the diff):
    - The formatter ran, then the project's full suite or CI script ran once and passed: not before formatting, and not again after. Re-running it through a filter (`| tail`, `| grep`, `| tee`) is still a second run. Send its output to a file and read the exit code and the failing part from there, so the one run settles the outcome. Narrow targeted runs while iterating are fine.
    - The diff meets the **Anti-Slop Protocol** and the **Comments** section, and `rg` over the diff finds none of the banned phrases.
    - The diff has no copy-pasted branch or near-identical function, no unreachable branch or impossible fallback, no function that gained three or more parameters or a boolean flag it does not need, no raw string or number where a nearby constant or enum exists, and no exception handler wider than the statements that can fail.
