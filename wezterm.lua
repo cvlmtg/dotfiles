@@ -186,8 +186,10 @@ config.keys = {
   { key = "n", mods = "LEADER", action = action.ActivateTabRelative(1) },
   { key = "r", mods = "LEADER", action = action.RotatePanes("Clockwise") },
   { key="Enter", mods="SHIFT", action=wezterm.action.SendString("\n") },
-  { key = 'x', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+  { key = 'f', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+  { key = 't', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
   { key = 'w', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
+  { key = 'x', mods = 'CTRL|SHIFT', action = wezterm.action.DisableDefaultAssignment },
   { key = '|', mods = 'CTRL|SHIFT', action = action.SendString '\x1b[92:124;6u' },
 }
 
