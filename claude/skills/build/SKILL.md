@@ -57,7 +57,7 @@ Next: <the first thing a new session would do>
 
 The run is finished when all of these hold.
 
-1. Every requirement and acceptance criterion in `spec.md` is delivered by code and checked by a test, and `report.md` cites both at `path:line` as read in the finished tree. Nothing the spec states is dropped, narrowed or weakened. Only an answer from the user removes scope.
+1. Every requirement and acceptance criterion in `spec.md` is delivered by code and checked by a test, and `report.md` cites both at `path:line` as read in the finished tree. Nothing the user asked for is dropped, narrowed or weakened: what the input says and what a Locked Decision says is scope, and only an answer from the user removes it. A detail the session wrote into `spec.md` beyond what its source says is a resolution, and the builder may revise it under **Who decides**, editing `spec.md` and recording the change under `## Decisions`.
 2. One reviewer who has not seen the plan has reviewed the whole diff from the base commit, and every finding is fixed or dropped for a reason **The review** accepts.
 3. The formatter and the full suite pass on the last commit, and every budgeted measurement is recorded beside its budget.
 4. The work is committed on the starting branch, each commit building and passing its tests, and the working tree is clean.
@@ -69,7 +69,7 @@ The review comes before the full suite because the suite runs once, and a run be
 
 The session writes `spec.md` before any code exists, because a question found later costs rework and a second stop. Invent nothing: every statement cites the input line, a `path:line` read in this session, or a reference clause, and a statement with no source is deleted or becomes a question. Where the input contradicts the code, the code is the fact. The spec holds:
 
-- **Requirements** `R<n>` with their source, and testable **acceptance criteria** `AC<n>`.
+- **Requirements** `R<n>` with their source, and testable **acceptance criteria** `AC<n>`. Write each at the precision its source gives. A detail the source leaves open, such as which spellings a lookup accepts or which plugins a tool loads, goes under Resolutions, and a requirement or criterion that depends on it cites the resolution.
 - **Resolutions**: each contradiction, ambiguity and gap in the input, settled by **Who decides** with the source that settled it and the options it beat.
 - **Consequences**: each dependent of what the feature creates, changes or removes, in code and in stored data, and what it does after the change. One the code already handles is cited. Any other becomes a requirement.
 - **Hot paths**: each piece of work the feature adds to a path that repeats, either once per request, event, frame or keystroke of a running process, or once per line or item of the input. A command that runs once still has the second kind. For each: the function or loop that drives it, how often the work runs per driver event, and the configuration that makes one call slowest. Each gets a budget criterion that observes the cost itself, a bench against a number or a call count through a counting test double, with a tolerance for the noise of that measurement. `None` states why no work repeats. A cost claim in the input ("cheap", "a handful of queries") is unverified until something has measured it.
@@ -117,13 +117,13 @@ A Locked Decision binds as far as it decided knowingly: a reference clause it do
 A choice goes to the user only when one of these holds:
 
 - The answer is information only the user has, such as an external constraint.
-- The best option adds work the input does not ask for, drops something it asks for, or changes an interface or file format that code outside the run relies on, and no source authorizes it.
+- The best option adds work the input does not ask for, drops something it asks for, or changes an interface or file format that code outside the run relies on, and no source authorizes it. The input here is the user's own words and the Locked Decisions. A line of `spec.md` the session derived is not: changing it is a resolution, not a question.
 - The best option affects authentication, authorization, secrets or the exposure of user data.
 - A project rule requires asking.
 
 The session asks with `AskUserQuestion`, once the whole analysis is done and every reference is read, all questions in one batch, recommended option first. Each question names the clause that makes it the user's, defines its terms and shows what each option changes. A question the user cannot answer without asking "why" was asked too early. A reply that asks back is not an answer: answer it from evidence and ask again. Record each answer under Locked Decisions with its clause. Do not ask for confirmation of an answer.
 
-The builder cannot ask the user. When it meets a choice that is the user's, it finishes everything the answer cannot change, writes the question under `## Questions` in `state.md` in the same form, and returns. The session asks, records the answer and resumes the builder.
+The builder cannot ask the user, and a question found after the builder starts does not stop the run. When the builder meets a choice that is the user's, it takes the option it would recommend, writes the question under `## Questions` in `state.md` in the same form with the option it took, and carries on through the review, verification and the report. The report lists these questions first, so that the user can switch an option after the run. The builder returns early with a question only when no option can be built without the user: one that affects authentication, authorization, secrets or the exposure of user data, one that acts outside the repository, or a blocker no route gets past (**Resources and keeping going**). The session then asks, records the answer and resumes the builder.
 
 `CLAUDE.md` tells you to wait for the user in several places: a go-ahead before implementing a plan, plan mode for multi-step work, an escalated change from the plan, a relaxed constraint a future caller can misuse, a scenario whose rarity is unclear. In a run, invoking the skill is the go-ahead, and each of the others is a choice: settle it by the sources, record it, and ask only in the four cases above. These need no approval: starting to implement, committing on the checked-out branch, changing your own plan, fixing a review finding, downloading a named reference, sending a failed tool call again.
 
@@ -147,7 +147,7 @@ Write a brief for a reader who knows nothing of the run: the goal in a sentence,
 
 A run has no token limit and no time limit. Use what the feature needs. Your whole context is sent again on every turn, so send long output to a file in `RUN` and read the exit code and the failing part. When the context grows long the harness summarizes it, so the run directory is your memory: keep it current enough to continue from it alone.
 
-The run stops in two places: a question that is the user's, and the report. None of these is a reason to stop or to ask:
+The run stops in two places: a question the builder cannot settle by building an option (**Who decides**), and the report. None of these is a reason to stop or to ask:
 
 - A failing test, build, bench or measurement. It is yours to resolve: find the cause until you can cite the line or the number that shows it, then fix it.
 - A tool call that fails for a reason outside the work, such as a permission check with no verdict, a timeout or a locked file. Send it again or reach the result another way.
@@ -172,7 +172,7 @@ When the builder returns with every planned commit `done`, the session starts on
 
 Leave the plan, the recorded decisions, the resolutions and their reasons out of the brief, and tell the reviewer that the other files in `RUN` are not inputs. A reason for the code makes a defect read as a choice.
 
-The session then resumes the builder, which decides each finding and writes the decision under it. Fix the finding unless one of these holds, and say which: it is factually wrong, and you cite the code; a source higher in the order keeps the code as it is, and you cite it; it states a preference, or a scenario `CLAUDE.md` gives no fix. That the plan asked for the code is not a reason, and neither is effort, file count, or that it can be done later. A fix that changes behaviour the spec states is a choice the sources settle and `## Decisions` records. The review runs once. Its fixes are checked by their own tests and by the verification that follows.
+The session then resumes the builder with the review alone. The brief does not say which findings are the user's, because **Who decides** settles that. The builder decides each finding and writes the decision under it. Fix the finding unless one of these holds, and say which: it is factually wrong, and you cite the code; a source higher in the order keeps the code as it is, and you cite it; it states a preference, or a scenario `CLAUDE.md` gives no fix. That the plan asked for the code is not a reason, and neither is effort, file count, or that it can be done later. A fix that changes behaviour the spec states is a choice the sources settle and `## Decisions` records. A finding that a requirement is narrowed is settled the same way when the narrowed detail is the session's wording and not the user's. The review runs once. Its fixes are checked by their own tests and by the verification that follows.
 
 ## Verification
 
@@ -180,7 +180,7 @@ After the review's fixes are committed, the builder runs the formatter, then the
 
 ## Report
 
-The builder writes `report.md` for a reader who saw none of the work, and the session checks it against **Finished means** and prints it. Anything unmet comes first. Then:
+The builder writes `report.md` for a reader who saw none of the work, and the session checks it against **Finished means** and prints it. Anything unmet comes first. Next come the questions the builder settled by taking an option: for each, the option taken, the others, and what switching would change. Then:
 
 - Branch, base commit, and the commits (`git log --oneline <base>..HEAD`), marking those made after the review.
 - Coverage: each requirement and criterion with its code and test at `path:line`.
