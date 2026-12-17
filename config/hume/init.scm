@@ -16,7 +16,7 @@
 (configure-statusline!
   '("Position" "custom:git-branch" "FilePath" "Language" "ReadOnly" "DirtyIndicator")
   '()
-  '("MacroRecording" "Pipe" "SearchMatches" "Diagnostics" "KittyProtocol" "Separator" "Mode"))
+  '("MacroRecording" "Pipe" "SearchMatches" "Diagnostics" "Zoom" "KittyProtocol" "Separator" "Mode"))
 
 (set-option! "session-root" (or (call! "stdlib/git-toplevel") (cwd)))
 (set-option! "session-persist" #t)
