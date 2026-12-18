@@ -4,6 +4,7 @@
 (load-plugin! "core:vim-keybind")
 (load-plugin! "cvlmtg/grep.hume")
 (load-plugin! "core:plum")
+(load-plugin! "core:help")
 (load-plugin! "core:lsp" #:config (hash 'inlay-hints #t))
 (load-plugin! "core:lsp-install")
 (load-plugin! "core:undotree")
@@ -38,10 +39,10 @@
 (bind-key! 'normal "space u" "undotree/toggle")
 (bind-key! 'normal "space g" "grep/picker")
 (bind-key! 'normal "space k" "lsp/hover")
-(bind-key! 'normal "enter" "toggle-fold")
-(bind-key! 'normal "{" "goto-prev-tab")
-(bind-key! 'normal "}" "goto-next-tab")
-(bind-key! 'normal "\\" "goto-alternate-buffer")
+(bind-key! 'normal "enter" "fold-toggle")
+(bind-key! 'normal "{" "tab-goto-prev")
+(bind-key! 'normal "}" "tab-goto-next")
+(bind-key! 'normal "\\" "buffer-goto-alternate")
 
 (define-command! "copy-buffer-path"
   "Copy the current buffer's absolute path to the clipboard register (c)."
@@ -58,7 +59,7 @@
     (when (selections-charwise? pane)
       (call! "select-all" pane))
     (when (call! "sift-within" pane "(?m)[ \t]+$")
-      (call! "delete-selection" pane)
+      (call! "delete-char-forward" pane)
       (call! "keep-primary-selection" pane))))
 
 ; LSP -----------------------------------------------------------------
@@ -180,7 +181,7 @@
   "Follow the Markdown link under the cursor, else toggle the fold starting on its line."
   (lambda (pane)
     (unless (call! "markdown/follow-link" pane)
-      (call! "toggle-fold" pane))))
+      (call! "fold-toggle" pane))))
 
 (bind-key! 'normal "enter" "markdown-follow-or-fold" #:keymap "markdown-keys")
 
