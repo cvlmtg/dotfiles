@@ -187,6 +187,6 @@
 
 (register-hook! 'on-language-set
   (lambda (pane lang)
-    (if (equal? lang "markdown")
+    (if (and (equal? lang "markdown") (not (equal? (buffer-name pane) "[help]")))
         (attach-keymap! pane "markdown-keys")
         (detach-keymap! pane "markdown-keys"))))
