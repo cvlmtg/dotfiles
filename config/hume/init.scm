@@ -5,7 +5,7 @@
 (load-plugin! "cvlmtg/grep.hume")
 (load-plugin! "core:plum")
 (load-plugin! "core:help")
-(load-plugin! "core:lsp" #:config (hash 'inlay-hints #t))
+(load-plugin! "core:lsp")
 (load-plugin! "core:lsp-install")
 (load-plugin! "core:undotree")
 (load-plugin! "core:git-diff")
@@ -23,7 +23,7 @@
 (set-option! "session-persist" #t)
 (set-option! "undo-persist" #t)
 
-(set-option! "hook-viewport-debounce-ms" 20)
+(set-option! "hook-viewport-debounce-ms" 10)
 (set-option! "whitespace-space" "trailing")
 (set-option! "whitespace-tab" "all")
 (set-option! "indent-style" "soft")
