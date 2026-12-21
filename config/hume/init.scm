@@ -46,8 +46,8 @@
 
 (define-command! "copy-buffer-path"
   "Copy the current buffer's absolute path to the clipboard register (c)."
-  (lambda (bid)
-    (let ([path (buffer-path bid)])
+  (lambda (pane)
+    (let ([path (buffer-path pane)])
       (when path ; check for unsaved buffers
         (write-register! "c" (list path))))))
 
@@ -75,7 +75,7 @@
 ; Complete after a letter; insert a tab everywhere else (start of line,
 ; after whitespace/punctuation).
 (define (letter-before-cursor? pane)
-  (let ([head (call! "stdlib/cursor-char-offset" (buffer-selections pane))])
+  (let ([head (call! "stdlib/cursor-char-offset" (pane-selections pane))])
     (and head
          (let* ([line (char-offset->line pane head)]
                 [col  (- head (line->char-offset pane line))])
@@ -97,39 +97,39 @@
 (define (line-has-text? line)
   (not (string-null? (string-trim-both line))))
 
-(define (selection-lines bid sel)
+(define (selection-lines pane sel)
   (let ([a (selection-anchor sel)]
         [h (selection-head sel)])
-    (buffer-lines bid
-                  #:range (hash 'start-line (char-offset->line bid (min a h))
-                                'end-line (+ (char-offset->line bid (max a h)) 1)))))
+    (buffer-lines pane
+                  #:range (hash 'start-line (char-offset->line pane (min a h))
+                                'end-line (+ (char-offset->line pane (max a h)) 1)))))
 
 ; `indent`/`unindent` act on whole lines but skip blank ones (empty or
 ; whitespace-only), so a linewise selection covering nothing but blank lines
 ; leaves the buffer untouched — gating on linewise alone makes the key dead
 ; there instead of falling through to the pane focus.
-(define (indent-would-edit? bid)
-  (and (selections-linewise? bid)
-       (let ([sels (buffer-selections bid)])
+(define (indent-would-edit? pane)
+  (and (selections-linewise? pane)
+       (let ([sels (pane-selections pane)])
          (and sels
               (find line-has-text?
                     (apply append
-                           (map (lambda (sel) (selection-lines bid sel))
+                           (map (lambda (sel) (selection-lines pane sel))
                                 sels)))))))
 
 (define-command! "indent-or-focus-pane"
   "Indent when every selection is linewise with text, otherwise focus the next pane."
-  (lambda (bid)
-    (if (indent-would-edit? bid)
-        (call! "indent" bid)
-        (call! "pane-focus-next" bid))))
+  (lambda (pane)
+    (if (indent-would-edit? pane)
+        (call! "indent" pane)
+        (call! "pane-focus-next" pane))))
 
 (define-command! "unindent-or-focus-pane"
   "Unindent when every selection is linewise with text, otherwise focus the next pane."
-  (lambda (bid)
-    (if (indent-would-edit? bid)
-        (call! "unindent" bid)
-        (call! "pane-focus-prev" bid))))
+  (lambda (pane)
+    (if (indent-would-edit? pane)
+        (call! "unindent" pane)
+        (call! "pane-focus-prev" pane))))
 
 ; Without the kitty protocol, Tab and Ctrl-i are the same byte (0x09), so
 ; rebinding "tab" here also removes jump-forward from the keyboard entirely.
@@ -186,7 +186,7 @@
 (bind-key! 'normal "enter" "markdown-follow-or-fold" #:keymap "markdown-keys")
 
 (register-hook! 'on-language-set
-  (lambda (pane lang)
-    (if (and (equal? lang "markdown") (not (equal? (buffer-name pane) "[help]")))
-        (attach-keymap! pane "markdown-keys")
-        (detach-keymap! pane "markdown-keys"))))
+  (lambda (buffer lang)
+    (if (and (equal? lang "markdown") (not (equal? (buffer-name buffer) "[help]")))
+        (attach-keymap! buffer "markdown-keys")
+        (detach-keymap! buffer "markdown-keys"))))
