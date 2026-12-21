@@ -13,12 +13,12 @@ You take the input to finished commits on the checked-out branch in a run that n
 
 A session cannot change its own model, and a delegate can run on any model. So the work is split in two:
 
-- **The session** is where the user typed `/build`. It analyses the input, writes `spec.md`, asks the user what is theirs to answer, chooses the model for the build, starts the builder and the reviewer, and prints the report.
-- **The builder** is one delegate on the chosen model. It writes `plan.md`, implements, commits, settles the review's findings and verifies.
+- **The session** is where the user typed `/build`. It analyses the input, writes `spec.md`, asks the user what is theirs to answer, chooses the model for the build, starts the builder and the reviewer, and writes `report.md` from the text the builder returns.
+- **The builder** is one delegate on the chosen model. It writes `plan.md`, implements, commits, settles the review's findings, verifies, and returns the text of the report.
 
 Both read this file, and each section applies to whoever does the work it describes. Either may read any code and settle any choice the sources settle.
 
-The session starts the builder with the Agent tool: type `general-purpose`, the chosen `model`, and a brief that gives the path of this file, `RUN`, `REPO`, the commit attribution trailer if the session has one, and the sentence "you are the builder". It keeps the builder's ID and resumes it with `SendMessage`. A builder that returns with planned commits still `pending` and no question has stopped early: resume it with what remains.
+The session starts the builder with the Agent tool: type `general-purpose`, the chosen `model`, and a brief that gives the path of this file, `RUN`, `REPO`, the commit attribution trailer if the session has one, the rules from the session's memory that apply to the work, such as a commit message format, and the sentence "you are the builder". The builder does not see that memory, so copy each rule in full. The session keeps the builder's ID and resumes it with `SendMessage`. A builder that returns with planned commits still `pending` and no question has stopped early: resume it with what remains.
 
 ## Invocation and run directory
 
@@ -180,7 +180,7 @@ After the review's fixes are committed, the builder runs the formatter, then the
 
 ## Report
 
-The builder writes `report.md` for a reader who saw none of the work, and the session checks it against **Finished means** and prints it. Anything unmet comes first. Next come the questions the builder settled by taking an option: for each, the option taken, the others, and what switching would change. Then:
+The builder returns the report as the text of its last message, because the harness can refuse a report file written by a subagent. It is for a reader who saw none of the work. The session checks it against **Finished means**, writes it to `report.md` and prints it. Anything unmet comes first. Next come the questions the builder settled by taking an option: for each, the option taken, the others, and what switching would change. Then:
 
 - Branch, base commit, and the commits (`git log --oneline <base>..HEAD`), marking those made after the review.
 - Coverage: each requirement and criterion with its code and test at `path:line`.
