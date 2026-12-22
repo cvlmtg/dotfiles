@@ -56,7 +56,7 @@
 (define-typed-command! "trim-trailing"
   "Remove trailing spaces and tabs."
   (lambda (pane)
-    (when (selections-charwise? pane)
+    (when (pane-selections-charwise? pane)
       (call! "select-all" pane))
     (when (call! "sift-within" pane "(?m)[ \t]+$")
       (call! "delete-char-forward" pane)
@@ -109,7 +109,7 @@
 ; leaves the buffer untouched — gating on linewise alone makes the key dead
 ; there instead of falling through to the pane focus.
 (define (indent-would-edit? pane)
-  (and (selections-linewise? pane)
+  (and (pane-selections-linewise? pane)
        (let ([sels (pane-selections pane)])
          (and sels
               (find line-has-text?
