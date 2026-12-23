@@ -26,7 +26,6 @@
 (set-option! "hook-viewport-debounce-ms" 10)
 (set-option! "whitespace-space" "trailing")
 (set-option! "whitespace-tab" "all")
-(set-option! "indent-style" "soft")
 (set-option! "indent-width" 2)
 (set-option! "gutter-signs" "always:2")
 
