@@ -101,8 +101,10 @@ config.visual_bell = {
 }
 
 if is_mac == true then
-  config.quit_when_all_windows_are_closed = false
+  config.send_composed_key_when_right_alt_is_pressed = false
+  config.send_composed_key_when_left_alt_is_pressed = true
   config.window_decorations = "INTEGRATED_BUTTONS|RESIZE"
+  config.quit_when_all_windows_are_closed = false
   config.window_frame = {
     inactive_titlebar_bg = "#000000",
     active_titlebar_bg = "#000000",
